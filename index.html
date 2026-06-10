@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ALCASI - Kemaloglu & Mengu V.01</title>
+<style>
+  :root{
+    --bg:#071018; --panel:#0e1b25; --panel2:#122536; --text:#e8f3fb;
+    --muted:#92a9ba; --line:#2a4a5f; --accent:#58c7ff; --accent2:#9ef0c8;
+    --warn:#ffcf70; --elev:#ff9f68; --danger:#ff6b6b; --ok:#78e0a7;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    background:radial-gradient(circle at top left,#143149 0,#071018 42%,#04080c 100%);color:var(--text)}
+  header{padding:18px 22px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  h1{font-size:28px;margin:0 0 4px;font-weight:850;letter-spacing:.8px}
+  .brandSub{font-weight:750;color:#cfefff;margin-bottom:4px;font-size:14px}
+  .sub{font-size:13px;color:var(--muted);max-width:940px;line-height:1.45}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:rgba(88,199,255,.12);border:1px solid rgba(88,199,255,.25);color:#ccefff;font-size:12px;font-weight:650}
+  .dot{width:9px;height:9px;border-radius:50%;background:#667;box-shadow:0 0 0 3px rgba(255,255,255,.03)}
+  .dot.live{background:var(--ok);box-shadow:0 0 14px var(--ok)} .dot.hold{background:var(--warn);box-shadow:0 0 14px var(--warn)}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;padding:14px 18px;align-items:center;border-bottom:1px solid rgba(255,255,255,.07)}
+  button,select{border:1px solid rgba(255,255,255,.12);background:#10283a;color:var(--text);border-radius:12px;padding:10px 13px;font-weight:750;cursor:pointer}
+  button:hover{border-color:rgba(88,199,255,.55)} button:disabled{opacity:.45;cursor:not-allowed}
+  button.primary{background:linear-gradient(180deg,#1e93c3,#126080);border-color:#37b8f2}
+  button.warn{background:#342717;border-color:#795722} button.danger{background:#3a1820;border-color:#7c2f3c}
+  main{padding:18px;display:grid;grid-template-columns:1.55fr .8fr;gap:16px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .card{background:linear-gradient(180deg,rgba(18,37,54,.96),rgba(9,20,29,.96));border:1px solid rgba(255,255,255,.08);border-radius:18px;box-shadow:0 16px 45px rgba(0,0,0,.22);overflow:hidden}
+  .card h2{margin:0;padding:13px 15px;font-size:14px;letter-spacing:.4px;text-transform:uppercase;color:#d9f4ff;border-bottom:1px solid rgba(255,255,255,.07);display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .small{font-size:12px;color:var(--muted);text-transform:none;letter-spacing:0;font-weight:500}
+  .canvasWrap{position:relative}
+  canvas{display:block;width:100%;height:260px;background:#061019}
+  #surfaceCanvas{cursor:grab;touch-action:none}
+  #surfaceCanvas.dragging{cursor:grabbing}
+  #surfaceCanvas{height:360px}
+  .readout{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+    padding:10px 12px;border-top:1px solid rgba(255,255,255,.07);
+    background:rgba(3,10,15,.35)
+  }
+  .readout div{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:7px 8px}
+  .readout span{display:block;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.35px;margin-bottom:2px}
+  .readout strong{font-size:13px;color:#eaf8ff}
+  .side{display:flex;flex-direction:column;gap:16px}
+  .metric{padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.06)} .metric:last-child{border-bottom:0}
+  .metricRow{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px}
+  .metricName{font-size:13px;color:#dcecf5;font-weight:750}.metricVal{font-size:13px;color:var(--muted)}
+  .bar{height:10px;background:#07131d;border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.07)}
+  .fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent2),var(--warn),var(--elev));transition:width .18s linear}
+  .notice{font-size:12px;color:var(--muted);line-height:1.45;padding:12px 14px}
+  .events{max-height:265px;overflow:auto;padding:8px 12px 12px}
+  .event{border-left:3px solid var(--warn);background:rgba(255,255,255,.035);margin:8px 0;padding:8px 10px;border-radius:10px;font-size:12px;line-height:1.35}
+  .event.flagged{box-shadow:0 0 0 1px rgba(255,80,80,.35), 0 0 18px rgba(255,60,60,.12);}
+  .riskBadge{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,90,90,.38);background:rgba(255,50,50,.10);color:#ffd5d5;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:800;text-transform:none;letter-spacing:.1px}
+  .riskDot{width:8px;height:8px;border-radius:50%;background:#ff4545;box-shadow:0 0 12px rgba(255,60,60,.95)}
+  .event strong{display:block;color:#fff;margin-bottom:2px;font-size:12px}.event.high{border-left-color:var(--elev)}.event.multi{border-left-color:var(--danger)}
+  .report{white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:12px;line-height:1.55;max-height:360px;overflow:auto;padding:14px;background:#061019}
+  .wide{grid-column:1 / -1}
+  label{font-size:12px;color:var(--muted);font-weight:650} input[type=range]{accent-color:#58c7ff}.sliderBox{display:flex;align-items:center;gap:8px}
+  .footerWarning,.micHelp{margin:0 18px 18px;padding:13px 15px;border-radius:16px;border:1px solid rgba(255,207,112,.25);background:rgba(255,207,112,.08);color:#ffe6b1;font-size:12px;line-height:1.45}
+  .micHelp{display:none;border-color:rgba(255,107,107,.35);background:rgba(255,107,107,.09);color:#ffd0d0}
+  .deviceBox{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+  .reportActions{display:flex;flex-wrap:wrap;gap:9px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(3,10,15,.28)}
+  .reportActions button{font-size:12px;padding:8px 11px;border-radius:10px}
+  .reportStatus{font-size:12px;color:var(--muted);padding:0 12px 10px;background:rgba(3,10,15,.28)}
+
+  .versionTag{display:inline-flex;align-items:center;margin-top:2px;padding:5px 10px;border-radius:999px;background:rgba(158,240,200,.10);border:1px solid rgba(158,240,200,.24);color:#d9fff0;font-size:12px;font-weight:800;letter-spacing:.25px}
+  .suspicionPanel{margin:18px 18px 0;background:linear-gradient(180deg,rgba(18,37,54,.98),rgba(9,20,29,.98));border:1px solid rgba(255,255,255,.09);border-radius:20px;box-shadow:0 16px 45px rgba(0,0,0,.23);overflow:hidden}
+  .suspicionHead{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.07);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .suspicionTitle{font-size:15px;font-weight:900;text-transform:uppercase;letter-spacing:.5px;color:#dff7ff}
+  .suspicionMode{font-size:12px;color:var(--muted);font-weight:700}
+  .suspicionBody{padding:14px 16px 16px;display:grid;grid-template-columns:190px 1fr;gap:16px;align-items:center}
+  .scoreDial{height:150px;border-radius:18px;background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.12),rgba(255,255,255,.025) 52%,rgba(0,0,0,.14));border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
+  .scoreDial::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(58,188,255,.18),rgba(255,75,75,.13));opacity:.82}
+  .scoreMain{position:relative;font-size:44px;line-height:1;font-weight:950;color:#f3fbff;text-shadow:0 0 18px rgba(88,199,255,.24)}
+  .scoreMain span{font-size:19px;color:#bcd3df}
+  .scoreLabel{position:relative;margin-top:7px;font-size:12px;font-weight:850;color:#cfefff;text-align:center;padding:0 10px}
+  .scoreGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .scoreMini{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:8px 10px;min-height:52px}
+  .scoreMini span{display:block;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.35px;margin-bottom:3px}
+  .scoreMini strong{font-size:15px;color:#eaf8ff}
+  .suspicionScale{position:relative;height:28px;border-radius:999px;background:linear-gradient(90deg,#245cff 0%,#2fc7ff 24%,#72e5ff 42%,#ffd36e 62%,#ff8d5d 80%,#ff4040 100%);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 0 18px rgba(0,0,0,.35), 0 0 24px rgba(88,199,255,.10)}
+  .suspicionPointer{position:absolute;top:50%;left:0%;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;background:#fff;border:4px solid rgba(5,14,22,.86);box-shadow:0 0 18px rgba(255,255,255,.65);transition:left .35s ease}
+  .scaleTicks{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:7px;color:#9fb6c8;font-size:11px;font-weight:750}
+  .scaleTicks span:nth-child(1){text-align:left}.scaleTicks span{text-align:center}.scaleTicks span:last-child{text-align:right}
+  .scoreNote{margin-top:10px;font-size:12px;line-height:1.45;color:var(--muted)}
+  .scoreNote strong{color:#ffe6b1}
+  @media(max-width:760px){
+    header{padding:15px 14px} h1{font-size:24px}.sub{font-size:12px}.pill{width:100%;justify-content:center}
+    .controls{padding:12px 12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.controls button,.controls select{width:100%;min-height:44px}.sliderBox,.deviceBox{grid-column:1 / -1}.sliderBox input{flex:1}
+    .suspicionPanel{margin:12px 12px 0;border-radius:18px}.suspicionBody{grid-template-columns:1fr;gap:12px}.scoreDial{height:128px}.scoreMain{font-size:40px}.scoreGrid{grid-template-columns:repeat(3,1fr)}
+    main{padding:12px}.card h2{font-size:13px;align-items:flex-start}.small{font-size:11px}#surfaceCanvas{height:300px}.reportActions{display:grid;grid-template-columns:1fr 1fr}.footerWarning,.micHelp{margin:0 12px 12px}
+  }
+  @media(max-width:430px){.controls{grid-template-columns:1fr}.scoreGrid{grid-template-columns:1fr 1fr}.scoreMini:last-child{grid-column:1 / -1}.suspicionHead{display:block}.suspicionMode{margin-top:5px}.scaleTicks{font-size:10px}}
+
+  @media(max-width:980px){main{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}canvas{height:220px}#surfaceCanvas{height:320px}.readout{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>ALCASI</h1>
+    <div class="brandSub">Alcohol-Associated Speech Indicators</div>
+    <div class="versionTag">Kemaloglu &amp; Mengu V.01</div>
+    <div class="sub">A live browser-based acoustic monitoring prototype for alcohol-associated speech impairment markers in Turkish and English. It visualizes speech motor instability, articulation drift, hesitation density, F0 variability, rhythm disruption, and spectral persistence over time. ALCASI does not estimate blood alcohol concentration and does not make legal or medical determinations.</div>
+  </div>
+  <div class="pill"><span id="statusDot" class="dot"></span><span id="statusText">Idle</span></div>
+</header>
+
+<section class="controls">
+  <button class="primary" id="startBtn">Start Microphone</button>
+  <button class="warn" id="holdBtn" disabled>Hold / Freeze</button>
+  <button id="resumeBtn" disabled>Resume</button>
+  <button class="danger" id="stopBtn" disabled>Stop & Generate Report</button>
+  <div class="sliderBox"><label for="sens">Sensitivity</label><input type="range" id="sens" min="1" max="4" value="2"><span id="sensLabel" class="small">Medium</span></div>
+  <div class="deviceBox"><label for="taskSelect">Task</label><select id="taskSelect"><option>Turkish Reading Task</option><option>English Reading Task</option><option>Free Speech Task</option><option>Bilingual Turkish-English Task</option></select></div>
+  <div class="deviceBox"><label for="micSelect">Mic</label><select id="micSelect"><option value="__system_default__">Default Microphone - phone / browser / system</option></select><button id="refreshBtn">Refresh Mics</button></div>
+  <button id="clearBtn">Clear</button>
+</section>
+
+<div id="micHelp" class="micHelp"></div>
+
+
+<section class="suspicionPanel" aria-label="Alcohol-associated speech suspicion score">
+  <div class="suspicionHead">
+    <div class="suspicionTitle">Alcohol-Associated Speech Suspicion Score</div>
+    <div class="suspicionMode" id="suspicionMode">Waiting for session</div>
+  </div>
+  <div class="suspicionBody">
+    <div class="scoreDial">
+      <div class="scoreMain" id="suspicionScore">0<span>%</span></div>
+      <div class="scoreLabel" id="suspicionBand">No session data</div>
+    </div>
+    <div>
+      <div class="suspicionScale">
+        <div class="suspicionPointer" id="suspicionPointer"></div>
+      </div>
+      <div class="scaleTicks"><span>Minimal</span><span>Low</span><span>Moderate</span><span>Elevated</span><span>High</span></div>
+      <div class="scoreGrid">
+        <div class="scoreMini"><span>Current</span><strong id="scoreCurrent">0%</strong></div>
+        <div class="scoreMini"><span>Average</span><strong id="scoreAverage">0%</strong></div>
+        <div class="scoreMini"><span>Peak</span><strong id="scorePeak">0%</strong></div>
+      </div>
+      <div class="scoreNote"><strong>Prototype note:</strong> This is a speech-anomaly-based suspicion score, not a BAC measurement, breath-test result, diagnosis, or legal conclusion.</div>
+    </div>
+  </div>
+</section>
+
+<main>
+  <section class="grid3">
+    <div class="card">
+      <h2>Waveform <span class="small">X: time (sec) / Y: amplitude (dBFS)</span></h2>
+      <div class="canvasWrap"><canvas id="waveCanvas" width="1000" height="320"></canvas></div>
+      <div class="readout">
+        <div><span>Elapsed</span><strong id="waveTime">0.00 sec</strong></div>
+        <div><span>RMS Level</span><strong id="rmsDb">-∞ dBFS</strong></div>
+        <div><span>Peak Level</span><strong id="peakDb">-∞ dBFS</strong></div>
+        <div><span>Zero Crossing</span><strong id="zcrVal">0.000</strong></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Spectrum <span class="small">X: frequency (Hz) / Y: energy (dBFS)</span></h2>
+      <div class="canvasWrap"><canvas id="specCanvas" width="1000" height="320"></canvas></div>
+      <div class="readout">
+        <div><span>Peak Freq</span><strong id="peakFreq">0 Hz</strong></div>
+        <div><span>Peak Energy</span><strong id="peakEnergy">-∞ dBFS</strong></div>
+        <div><span>Centroid</span><strong id="centroidHz">0 Hz</strong></div>
+        <div><span>Bandwidth</span><strong id="bandwidthHz">0 Hz</strong></div>
+      </div>
+    </div>
+
+    <div class="card wide">
+      <h2>3D Spectral Persistence Field <span class="small">Drag: rotate / Wheel: zoom / Double-click: reset</span></h2>
+      <div class="canvasWrap"><canvas id="surfaceCanvas" width="1400" height="460"></canvas></div>
+      <div class="readout">
+        <div><span>Window</span><strong id="windowSec">12.0 sec</strong></div>
+        <div><span>Frequency Range</span><strong id="freqRange">0-4000 Hz</strong></div>
+        <div><span>Current F0</span><strong id="currentF0">-- Hz</strong></div>
+        <div><span>Sample Rate</span><strong id="sampleRate">-- Hz</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="card">
+      <h2>Speech Task Prompt <span class="small">Turkish / English</span></h2>
+      <div class="notice" id="taskPrompt"><strong>Turkish Reading Task:</strong><br>Bugün kendimi iyi hissediyorum. Kısa bir metni açık, düzenli ve anlaşılır biçimde okuyorum. Sesim, ritmim ve telaffuzum bu oturumda karşılaştırmalı olarak izlenmektedir.</div>
+    </div>
+    <div class="card">
+      <h2>Live Indicators <span class="small" id="timer">00:00</span></h2>
+      <div class="metric"><div class="metricRow"><span class="metricName">Speech Motor Instability</span><span class="metricVal" id="stressVal">0%</span></div><div class="bar"><div class="fill" id="stressFill"></div></div></div>
+      <div class="metric"><div class="metricRow"><span class="metricName">F0 / Prosody Variability</span><span class="metricVal" id="f0Val">-- Hz</span></div><div class="bar"><div class="fill" id="f0Fill"></div></div></div>
+      <div class="metric"><div class="metricRow"><span class="metricName">Hesitation Density</span><span class="metricVal" id="pauseVal">0</span></div><div class="bar"><div class="fill" id="pauseFill"></div></div></div>
+      <div class="metric"><div class="metricRow"><span class="metricName">Articulation Drift</span><span class="metricVal" id="consVal">0%</span></div><div class="bar"><div class="fill" id="consFill"></div></div></div>
+      <div class="notice">Indicators are compared against a short within-session baseline. Values show acoustic deviation that may be associated with alcohol-related speech impairment, not a blood alcohol concentration estimate.</div>
+    </div>
+    <div class="card"><h2>Event Timeline <span class="small">Live markers with seconds</span></h2><div class="events" id="events"></div></div>
+  </aside>
+
+  <section class="card wide"><h2>Session-End Report <span class="small">Generated after Stop</span></h2>
+    <div class="reportActions">
+      <button id="copyReportBtn">Copy</button>
+      <button id="emailReportBtn">E-Mail</button>
+      <button id="smsReportBtn">SMS</button>
+      <button id="imessageReportBtn">iMessage</button>
+      <button id="whatsappReportBtn">WhatsApp</button>
+    </div>
+    <div class="reportStatus" id="reportActionStatus">Generate a report first, then choose a sharing option.</div>
+    <div class="report" id="report">No report generated yet.</div>
+  </section>
+</main>
+
+<div class="footerWarning">Ethical notice: ALCASI does not measure blood alcohol concentration and should not be used for police action, workplace accusation, diagnosis, legal judgment, or medical decision-making. It visualizes alcohol-associated speech indicators and speech variability patterns only.</div>
+
+<script>
+let audioCtx, analyser, micSource, stream, dataArray, freqArray, raf;
+let running=false, held=false, startTime=0, events=[], baseline, lastEventAt={}, pauseFrames=0, surfaceHistory=[];
+
+let waveformTrail = [];
+let spectrumTrail = [];
+
+let maxDisplayHz=4000, surfaceWindowSec=12, lastMetrics={};
+let alcoholMarkerMoments=[];
+let currentRiskScore=0;
+let suspicionSamples=[], suspicionPeak=0, finalSuspicionScore=0;
+let view3D={ yaw:0.55, pitch:0.28, zoom:1.0, dragging:false, lastX:0, lastY:0 };
+const $=id=>document.getElementById(id);
+const waveCanvas=$('waveCanvas'), waveCtx=waveCanvas.getContext('2d');
+const specCanvas=$('specCanvas'), specCtx=specCanvas.getContext('2d');
+const surfCanvas=$('surfaceCanvas'), surfCtx=surfCanvas.getContext('2d');
+const sensNames={1:'Low',2:'Medium',3:'High',4:'Research'};
+$('sens').oninput=()=>{$('sensLabel').textContent=sensNames[$('sens').value]};
+
+function showHelp(msg){ $('micHelp').style.display='block'; $('micHelp').innerHTML=msg; }
+function hideHelp(){ $('micHelp').style.display='none'; $('micHelp').innerHTML=''; }
+function setStatus(text, cls=''){ $('statusText').textContent=text; $('statusDot').className='dot '+cls; }
+function fmt(sec){ sec=Math.max(0,Math.floor(sec)); return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0'); }
+function fmt2(n){return Number.isFinite(n)?n.toFixed(2):'--'}
+function dbfs(x){ if(!x || x<=0) return -96; return Math.max(-96, 20*Math.log10(x)); }
+function dbText(x){ const v=dbfs(x); return v<=-95?'-∞ dBFS':v.toFixed(1)+' dBFS'; }
+
+function suspicionBand(score){
+  if(score<21) return 'Minimal';
+  if(score<41) return 'Low';
+  if(score<61) return 'Moderate';
+  if(score<81) return 'Elevated';
+  return 'High';
+}
+function averageSuspicion(){
+  if(!suspicionSamples.length) return 0;
+  return suspicionSamples.reduce((a,b)=>a+b,0)/suspicionSamples.length;
+}
+function updateSuspicionGauge(score, mode){
+  score=Math.max(0,Math.min(100,Number.isFinite(score)?score:0));
+  const avg=averageSuspicion();
+  const display=mode==='final' ? finalSuspicionScore : score;
+  if($('suspicionScore')) $('suspicionScore').innerHTML=Math.round(display)+'<span>%</span>';
+  if($('suspicionPointer')) $('suspicionPointer').style.left=Math.round(display)+'%';
+  if($('suspicionBand')) $('suspicionBand').textContent=suspicionBand(display)+' suspicion';
+  if($('scoreCurrent')) $('scoreCurrent').textContent=Math.round(score)+'%';
+  if($('scoreAverage')) $('scoreAverage').textContent=Math.round(avg)+'%';
+  if($('scorePeak')) $('scorePeak').textContent=Math.round(suspicionPeak)+'%';
+  if($('suspicionMode')){
+    if(mode==='calibrating') $('suspicionMode').textContent='Calibrating baseline';
+    else if(mode==='live') $('suspicionMode').textContent='Live speech-anomaly estimate';
+    else if(mode==='final') $('suspicionMode').textContent='Final average after Stop & Generate Report';
+    else $('suspicionMode').textContent='Waiting for session';
+  }
+}
+function resetSuspicionGauge(){
+  suspicionSamples=[]; suspicionPeak=0; finalSuspicionScore=0; currentRiskScore=0;
+  updateSuspicionGauge(0,'idle');
+}
+function finalizeSuspicionScore(){
+  finalSuspicionScore=Math.round(averageSuspicion());
+  updateSuspicionGauge(finalSuspicionScore,'final');
+  return finalSuspicionScore;
+}
+
+
+function browserMicAvailable(){return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);}
+function secureContextOk(){return window.isSecureContext || location.hostname==='localhost' || location.hostname==='127.0.0.1';}
+
+/*
+  ALCASI microphone handling, mobile-first version.
+  Goal: when Start Microphone is tapped/clicked, the browser permission dialog opens;
+  after Allow, analysis begins immediately on iPhone, iPad, Android, or desktop.
+  Important: mobile browsers require HTTPS or localhost. file:// cannot reliably access the mic.
+*/
+let micBusy=false;
+
+function isMobileBrowser(){
+  const ua=navigator.userAgent || '';
+  return /Android|iPhone|iPad|iPod|Mobile|Windows Phone/i.test(ua) ||
+         (navigator.maxTouchPoints>1 && /Macintosh/i.test(ua)); // iPadOS desktop UA
+}
+function isDesktopMac(){
+  return /Macintosh/i.test(navigator.userAgent||'') && !isMobileBrowser();
+}
+function isContinuityLike(label){
+  label=(label||'').toLowerCase();
+  return label.includes('iphone') || label.includes('continuity') || label.includes('ipad') || label.includes('camera');
+}
+function isBuiltInLike(label){
+  label=(label||'').toLowerCase();
+  return label.includes('built-in') || label.includes('internal') || label.includes('macbook') || label.includes('mac microphone') || label.includes('default');
+}
+function resetMicUI(){
+  micBusy=false;
+  $('startBtn').disabled=false;
+  $('holdBtn').disabled=true;
+  $('resumeBtn').disabled=true;
+  $('stopBtn').disabled=true;
+  running=false;
+  held=false;
+  try{ if(raf) cancelAnimationFrame(raf); }catch(e){}
+  try{ stopStream(); }catch(e){}
+  setStatus('Idle','');
+}
+async function populateMics(){
+  if(!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+  const sel=$('micSelect');
+  if(!sel) return;
+  const previous=sel.value;
+  try{
+    const devices=await navigator.mediaDevices.enumerateDevices();
+    const mics=devices.filter(d=>d.kind==='audioinput');
+    sel.innerHTML='';
+
+    const sys=document.createElement('option');
+    sys.value='__system_default__';
+    sys.textContent=isMobileBrowser() ? 'Default Phone Microphone' : 'Default Microphone - browser / system';
+    sel.appendChild(sys);
+
+    let builtInCandidate='';
+    mics.forEach((m,i)=>{
+      const opt=document.createElement('option');
+      opt.value=m.deviceId;
+      const label=m.label || ('Microphone '+(i+1)+' - label appears after Allow');
+      opt.textContent=(isDesktopMac() && isContinuityLike(label)) ? (label+' - Continuity input') : label;
+      if(isDesktopMac() && isContinuityLike(label)) opt.dataset.continuity='1';
+      if(!builtInCandidate && isBuiltInLike(label) && !isContinuityLike(label)) builtInCandidate=m.deviceId;
+      sel.appendChild(opt);
+    });
+
+    // On phones, the default microphone is the safest path. On desktop Mac, prefer built-in if visible.
+    if(previous && Array.from(sel.options).some(o=>o.value===previous)) sel.value=previous;
+    else if(!isMobileBrowser() && builtInCandidate) sel.value=builtInCandidate;
+    else sel.value='__system_default__';
+  }catch(e){
+    sel.innerHTML='<option value="__system_default__">Default Microphone - phone / browser / system</option>';
+  }
+}
+function selectedAudioConstraints(strictDevice=true){
+  const sel=$('micSelect');
+  const selected=sel ? sel.value : '__system_default__';
+
+  // Mobile Safari/Chrome are most reliable with audio:true after a direct user tap.
+  // Optional constraints may be ignored by some browsers, but exact deviceId can fail.
+  if(isMobileBrowser() || !strictDevice){
+    return {audio:true};
+  }
+
+  const audio={
+    echoCancellation:false,
+    noiseSuppression:false,
+    autoGainControl:false
+  };
+  if(selected && selected!=='__system_default__') audio.deviceId={exact:selected};
+  return {audio};
+}
+async function requestMicStream(){
+  try{
+    return await navigator.mediaDevices.getUserMedia(selectedAudioConstraints(true));
+  }catch(primaryError){
+    // If a selected deviceId or advanced constraint fails, retry once with the safest default mic.
+    if(primaryError.name==='NotAllowedError' || primaryError.name==='PermissionDeniedError') throw primaryError;
+    try{
+      return await navigator.mediaDevices.getUserMedia({audio:true});
+    }catch(fallbackError){
+      fallbackError.primaryMicError = primaryError;
+      throw fallbackError;
+    }
+  }
+}
+async function prepareAudioContext(){
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if(!AudioContextClass) throw new Error('Web Audio API is not available in this browser.');
+  if(!audioCtx || audioCtx.state==='closed') audioCtx=new AudioContextClass();
+
+  // On iOS, resume must be tied to the user's tap/click. Do it before and after permission.
+  try{ if(audioCtx.state==='suspended') await audioCtx.resume(); }catch(e){}
+  return audioCtx;
+}
+async function start(){
+  if(micBusy || running) return;
+  micBusy=true;
+  hideHelp();
+
+  if(!browserMicAvailable()){
+    showHelp('<strong>Microphone API is not available.</strong><br>Please use Safari/Chrome on iPhone/iPad or Chrome/Edge/Samsung Internet on Android.');
+    resetMicUI();
+    return;
+  }
+  if(!secureContextOk()){
+    showHelp('<strong>Microphone access is blocked because this page is not running in a secure context.</strong><br>On phones, open ALCASI through <strong>HTTPS</strong> such as GitHub Pages, Netlify, Vercel, or localhost. Do not open it as a downloaded file:// page.');
+    resetMicUI();
+    return;
+  }
+
+  $('startBtn').disabled=true;
+  $('holdBtn').disabled=true;
+  $('resumeBtn').disabled=true;
+  $('stopBtn').disabled=true;
+  setStatus('Requesting microphone...');
+
+  try{
+    await prepareAudioContext();
+
+    // This opens the phone/browser permission sheet. After Allow, the stream resolves and analysis starts.
+    stream=await requestMicStream();
+
+    // Resume again after Allow because some mobile browsers suspend while the permission sheet is visible.
+    await prepareAudioContext();
+
+    analyser=audioCtx.createAnalyser();
+    analyser.fftSize=4096;
+    analyser.smoothingTimeConstant=.62;
+    dataArray=new Uint8Array(analyser.fftSize);
+    freqArray=new Uint8Array(analyser.frequencyBinCount);
+    micSource=audioCtx.createMediaStreamSource(stream);
+    micSource.connect(analyser);
+
+    const activeTrack=stream.getAudioTracks()[0];
+    const activeLabel=activeTrack ? activeTrack.label : '';
+    if(isDesktopMac() && isContinuityLike(activeLabel)){
+      showHelp('<strong>ALCASI is running.</strong><br>The active input appears to be an iPhone/iPad Continuity microphone. This is accepted, but for MacBook built-in input choose it from the Mic menu or macOS Sound Input.');
+    }else{
+      hideHelp();
+    }
+
+    running=true; held=false; micBusy=false; startTime=performance.now(); events=[]; lastEventAt={}; pauseFrames=0; surfaceHistory=[]; lastMetrics={}; alcoholMarkerMoments=[]; resetSuspicionGauge();
+    baseline={rms:null,zcr:null,centroid:null,f0:null,frames:0};
+    $('events').innerHTML='';
+    $('report').textContent='Session running. Please speak naturally for 15 seconds while ALCASI calibrates the baseline.';
+    $('startBtn').disabled=true; $('holdBtn').disabled=false; $('stopBtn').disabled=false; $('resumeBtn').disabled=true;
+    $('sampleRate').textContent=Math.round(audioCtx.sampleRate)+' Hz';
+    setStatus('Live analysis','live');
+
+    // Refresh device labels after the session has started; do not block live start on enumeration.
+    populateMics().catch(()=>{});
+    analyze();
+  }catch(e){
+    resetMicUI();
+    let msg='<strong>Microphone could not be started, but ALCASI has reset safely.</strong><br>';
+    if(e.name==='NotAllowedError' || e.name==='PermissionDeniedError'){
+      msg+='Microphone permission was cancelled or denied. Press Start Microphone again and choose <strong>Allow</strong>.';
+    }else if(e.name==='NotFoundError' || e.name==='DevicesNotFoundError'){
+      msg+='No microphone was found by the browser.';
+    }else if(e.name==='NotReadableError'){
+      msg+='The microphone is already in use by another app or the browser could not open it.';
+    }else if(e.name==='OverconstrainedError'){
+      msg+='The selected microphone constraint failed. The app has already tried the default microphone. Please select Default Microphone and press Start again.';
+    }else{
+      msg+=(e.message || (e.name+': '+e.message));
+    }
+    msg+='<br><br><strong>Phone checklist:</strong><br>1) Open the page with HTTPS, not file://.<br>2) Tap <strong>Start Microphone</strong> once.<br>3) When the phone asks, tap <strong>Allow</strong>.<br>4) If it still fails, close other apps using the mic and refresh the page.';
+    showHelp(msg);
+  }
+}
+function stopStream(){
+  if(stream){stream.getTracks().forEach(t=>t.stop()); stream=null;}
+  try{ if(micSource && micSource.disconnect) micSource.disconnect(); }catch(e){}
+  micSource=null; analyser=null;
+  if(audioCtx && audioCtx.state!=='closed'){
+    const ctx=audioCtx;
+    audioCtx=null;
+    ctx.close().catch(()=>{});
+  }else{
+    audioCtx=null;
+  }
+}
+function hold(){held=true;setStatus('Held / frozen','hold');$('holdBtn').disabled=true;$('resumeBtn').disabled=false;}
+function resume(){held=false;if(audioCtx && audioCtx.state==='suspended')audioCtx.resume();setStatus('Live analysis','live');$('holdBtn').disabled=false;$('resumeBtn').disabled=true;}
+function stop(){running=false;held=false;cancelAnimationFrame(raf);stopStream();setStatus('Session stopped','');$('startBtn').disabled=false;$('holdBtn').disabled=true;$('resumeBtn').disabled=true;$('stopBtn').disabled=true;finalizeSuspicionScore();generateReport();}
+
+function rms(arr){let s=0;for(let i=0;i<arr.length;i++){let v=(arr[i]-128)/128;s+=v*v}return Math.sqrt(s/arr.length)}
+function peak(arr){let p=0;for(let i=0;i<arr.length;i++){let v=Math.abs((arr[i]-128)/128);if(v>p)p=v}return p}
+function zcr(arr){let c=0,prev=arr[0]-128;for(let i=1;i<arr.length;i++){let cur=arr[i]-128;if((prev>=0&&cur<0)||(prev<0&&cur>=0))c++;prev=cur}return c/arr.length}
+function freqHz(bin){return bin*audioCtx.sampleRate/analyser.fftSize;}
+function centroidHz(freq){
+  let num=0,den=0,maxBin=Math.min(freq.length, Math.floor(maxDisplayHz/(audioCtx.sampleRate/analyser.fftSize)));
+  for(let i=1;i<maxBin;i++){let mag=freq[i];num+=freqHz(i)*mag;den+=mag}
+  return den?num/den:0;
+}
+function spectralBandwidth(freq, cHz){
+  let num=0,den=0,maxBin=Math.min(freq.length, Math.floor(maxDisplayHz/(audioCtx.sampleRate/analyser.fftSize)));
+  for(let i=1;i<maxBin;i++){let mag=freq[i], diff=freqHz(i)-cHz; num+=diff*diff*mag; den+=mag}
+  return den?Math.sqrt(num/den):0;
+}
+function peakFrequency(freq){
+  let max=0,idx=0,maxBin=Math.min(freq.length, Math.floor(maxDisplayHz/(audioCtx.sampleRate/analyser.fftSize)));
+  for(let i=1;i<maxBin;i++){if(freq[i]>max){max=freq[i];idx=i}}
+  return {hz:freqHz(idx), mag:max/255};
+}
+function roughF0(timeData,sampleRate){
+  const buf=Array.from(timeData,v=>(v-128)/128);
+  const R=Math.sqrt(buf.reduce((a,b)=>a+b*b,0)/buf.length);
+  if(R<0.012) return null;
+  const minF=70,maxF=350,minLag=Math.floor(sampleRate/maxF),maxLag=Math.floor(sampleRate/minF);
+  let bestLag=0,bestCorr=0;
+  for(let lag=minLag;lag<=maxLag;lag++){
+    let corr=0;for(let i=0;i<buf.length-lag;i++)corr+=buf[i]*buf[i+lag];
+    corr/=(buf.length-lag);
+    if(corr>bestCorr){bestCorr=corr;bestLag=lag}
+  }
+  if(bestCorr<0.015||!bestLag)return null;
+  return sampleRate/bestLag;
+}
+function level(value,base,scale){if(base===null||base===0)return 0;return Math.min(100,Math.abs(value-base)/(base*scale)*100)}
+function threshold(){return {1:78,2:58,3:42,4:28}[Number($('sens').value)]}
+function updateMetric(fill,valEl,val,label){$(fill).style.width=Math.max(0,Math.min(100,val))+'%';$(valEl).textContent=label}
+function addAlcoholMarker(score, reasons){
+  const t=(performance.now()-startTime)/1000;
+  if(alcoholMarkerMoments.length && t-alcoholMarkerMoments[alcoholMarkerMoments.length-1].sec<1.2) return;
+  alcoholMarkerMoments.push({sec:t, score:Math.round(score), reasons:reasons||'', peakHz:lastMetrics.peakHz||0, f0:lastMetrics.f0||0});
+  if(alcoholMarkerMoments.length>80) alcoholMarkerMoments.shift();
+}
+function markerIntensity(score){ return Math.max(0.25, Math.min(1, score/100)); }
+function addEvent(type,detail,severity='normal'){
+  const t=(performance.now()-startTime)/1000, key=type, cooldown=$('sens').value==4?1.5:3.5;
+  if(lastEventAt[key] && t-lastEventAt[key]<cooldown)return;
+  lastEventAt[key]=t; const ev={time:fmt(t),sec:t,type,detail,severity,metrics:{...lastMetrics}}; events.push(ev);
+  const div=document.createElement('div'); div.className='event '+(severity==='high'?'high flagged':'')+(severity==='multi'?' multi flagged':'');
+  div.innerHTML='<strong>'+ev.time+' | '+type+'</strong>'+detail+'<br><span class="small">F0 '+(lastMetrics.f0?Math.round(lastMetrics.f0)+' Hz':'--')+' | RMS '+lastMetrics.rmsDb+' | Peak '+Math.round(lastMetrics.peakHz||0)+' Hz</span>';
+  $('events').prepend(div);
+}
+
+function drawWave(arr, elapsed, R, P){
+  waveCtx.fillStyle='rgba(6,16,25,0.075)';
+  waveCtx.fillRect(0,0,waveCanvas.width,waveCanvas.height);
+
+  const padL=58,padR=18,padT=18,padB=42,w=waveCanvas.width-padL-padR,h=waveCanvas.height-padT-padB;
+
+  waveCtx.strokeStyle='rgba(255,255,255,.12)';
+  waveCtx.lineWidth=1;
+  waveCtx.strokeRect(padL,padT,w,h);
+
+  waveCtx.fillStyle='rgba(232,243,251,.70)';
+  waveCtx.font='12px system-ui';
+
+  for(let i=0;i<=4;i++){
+    let y=padT+i*h/4, amp=1-i*0.5;
+    waveCtx.strokeStyle='rgba(88,199,255,.08)';
+    waveCtx.beginPath();
+    waveCtx.moveTo(padL,y);
+    waveCtx.lineTo(padL+w,y);
+    waveCtx.stroke();
+    waveCtx.fillText((amp).toFixed(1),10,y+4);
+  }
+
+  const secWindow=(arr.length/audioCtx.sampleRate);
+  for(let i=0;i<=5;i++){
+    let x=padL+i*w/5, label=(elapsed-secWindow+(i*secWindow/5)).toFixed(2)+'s';
+    waveCtx.strokeStyle='rgba(88,199,255,.06)';
+    waveCtx.beginPath();
+    waveCtx.moveTo(x,padT);
+    waveCtx.lineTo(x,padT+h);
+    waveCtx.stroke();
+    waveCtx.fillText(label,x-18,padT+h+24);
+  }
+
+  waveCtx.fillText('Amplitude',8,padT+12);
+  waveCtx.fillText('Time (sec)',padL+w-70,padT+h+38);
+
+  waveformTrail.push(arr.slice(0));
+  if(waveformTrail.length>24) waveformTrail.shift();
+
+  for(let t=0;t<waveformTrail.length;t++){
+    const trail=waveformTrail[t];
+    const alpha=(t+1)/waveformTrail.length * 0.24;
+    waveCtx.strokeStyle='rgba(88,199,255,'+alpha+')';
+    waveCtx.lineWidth=1.4;
+    waveCtx.beginPath();
+
+    const slice=w/trail.length;
+    let localPeak=0;
+    let peakIndex=0;
+
+    for(let i=0;i<trail.length;i++){
+      let v=(trail[i]-128)/128;
+      if(Math.abs(v)>localPeak){
+        localPeak=Math.abs(v);
+        peakIndex=i;
+      }
+      let y=padT+h/2 - v*(h/2);
+      if(i===0) waveCtx.moveTo(padL,y);
+      else waveCtx.lineTo(padL+i*slice,y);
+    }
+    waveCtx.stroke();
+
+    // Highlight peak point
+    const peakV=(trail[peakIndex]-128)/128;
+    const peakY=padT+h/2 - peakV*(h/2);
+    const peakX=padL+peakIndex*slice;
+
+    waveCtx.beginPath();
+    waveCtx.fillStyle='rgba(255,120,120,'+(0.2+alpha*3)+')';
+    waveCtx.arc(peakX, peakY, 3.5, 0, Math.PI*2);
+    waveCtx.fill();
+  }
+
+  waveCtx.fillStyle='rgba(255,220,150,.92)';
+  waveCtx.fillText('Persistent peak traces enabled', padL+10, padT+18);
+
+  waveCtx.fillStyle='rgba(158,240,200,.9)';
+  waveCtx.fillText('RMS '+dbText(R)+' | Peak '+dbText(P), padL+10, padT+34);
+
+  // Local red markers: suspected alcohol-associated speech impairment moments only.
+  // The whole graph intentionally remains blue/dark; markers identify time-localized risk points.
+  const visibleStart=elapsed-secWindow;
+  alcoholMarkerMoments.forEach(m=>{
+    if(m.sec<visibleStart || m.sec>elapsed) return;
+    const x=padL+((m.sec-visibleStart)/secWindow)*w;
+    const a=markerIntensity(m.score);
+    waveCtx.strokeStyle='rgba(255,55,55,'+(0.42+0.45*a)+')';
+    waveCtx.lineWidth=2;
+    waveCtx.beginPath();
+    waveCtx.moveTo(x,padT);
+    waveCtx.lineTo(x,padT+h);
+    waveCtx.stroke();
+    waveCtx.fillStyle='rgba(255,60,60,'+(0.70+0.25*a)+')';
+    waveCtx.beginPath();
+    waveCtx.arc(x, padT+14, 5+5*a, 0, Math.PI*2);
+    waveCtx.fill();
+    waveCtx.fillStyle='rgba(255,210,210,.95)';
+    waveCtx.font='11px system-ui';
+    waveCtx.fillText('AAI '+m.score, Math.min(x+7,padL+w-48), padT+18);
+  });
+}
+
+function drawSpec(freq, pk, cent, bw){
+  specCtx.fillStyle='rgba(6,16,25,0.055)';
+  specCtx.fillRect(0,0,specCanvas.width,specCanvas.height);
+
+  const padL=62,padR=20,padT=18,padB=45,w=specCanvas.width-padL-padR,h=specCanvas.height-padT-padB;
+
+  specCtx.strokeStyle='rgba(255,255,255,.12)';
+  specCtx.strokeRect(padL,padT,w,h);
+
+  specCtx.font='12px system-ui';
+  specCtx.fillStyle='rgba(232,243,251,.70)';
+
+  for(let i=0;i<=4;i++){
+    let y=padT+i*h/4, db=-20*i;
+    specCtx.strokeStyle='rgba(88,199,255,.10)';
+    specCtx.beginPath();
+    specCtx.moveTo(padL,y);
+    specCtx.lineTo(padL+w,y);
+    specCtx.stroke();
+    specCtx.fillText(db+' dB',14,y+4);
+  }
+
+  for(let i=0;i<=4;i++){
+    let x=padL+i*w/4, hz=i*maxDisplayHz/4;
+    specCtx.strokeStyle='rgba(88,199,255,.08)';
+    specCtx.beginPath();
+    specCtx.moveTo(x,padT);
+    specCtx.lineTo(x,padT+h);
+    specCtx.stroke();
+    specCtx.fillText(Math.round(hz)+' Hz',x-18,padT+h+24);
+  }
+
+  const maxBin=Math.min(freq.length, Math.floor(maxDisplayHz/(audioCtx.sampleRate/analyser.fftSize)));
+
+  const bars=160;
+  const step=Math.max(1,Math.floor(maxBin/bars));
+  const bwid=w/bars;
+
+  spectrumTrail.push(Array.from(freq.slice(0,maxBin)));
+  if(spectrumTrail.length>30) spectrumTrail.shift();
+
+  for(let t=0;t<spectrumTrail.length;t++){
+    const layer=spectrumTrail[t];
+    const alpha=(t+1)/spectrumTrail.length * 0.20;
+
+    for(let i=0;i<bars;i++){
+      let bin=i*step;
+      let mag=(layer[bin]||0)/255;
+      let db=-80 + mag*80;
+      let bh=(db+80)/80*h;
+
+      specCtx.fillStyle='rgba(120,230,255,'+(0.05+alpha+mag*0.25)+')';
+      specCtx.fillRect(padL+i*bwid, padT+h-bh, bwid-1, bh);
+    }
+  }
+
+  const xPk=padL+(pk.hz/maxDisplayHz)*w;
+
+  specCtx.strokeStyle='rgba(255,90,90,.95)';
+  specCtx.lineWidth=2;
+  specCtx.beginPath();
+  specCtx.moveTo(xPk,padT);
+  specCtx.lineTo(xPk,padT+h);
+  specCtx.stroke();
+
+  specCtx.fillStyle='rgba(255,120,120,.98)';
+  specCtx.fillText('Peak '+Math.round(pk.hz)+' Hz', Math.min(xPk+6,padL+w-110), padT+18);
+
+  const xC=padL+(cent/maxDisplayHz)*w;
+  specCtx.strokeStyle='rgba(255,220,120,.85)';
+  specCtx.beginPath();
+  specCtx.moveTo(xC,padT);
+  specCtx.lineTo(xC,padT+h);
+  specCtx.stroke();
+
+  specCtx.fillStyle='rgba(232,243,251,.70)';
+  specCtx.fillText('Frequency (Hz)',padL+w-92,padT+h+40);
+
+  specCtx.fillStyle='rgba(255,220,150,.92)';
+  specCtx.fillText('Spectral persistence / afterglow enabled', padL+12, padT+18);
+
+  // Local red markers: frequency-positioned alerts for suspected alcohol-associated impairment moments.
+  alcoholMarkerMoments.slice(-16).forEach((m,idx)=>{
+    const hz=Math.max(0, Math.min(maxDisplayHz, m.peakHz||0));
+    const x=padL+(hz/maxDisplayHz)*w;
+    const a=markerIntensity(m.score);
+    const y=padT+16+(idx%5)*18;
+    specCtx.strokeStyle='rgba(255,50,50,'+(0.40+0.45*a)+')';
+    specCtx.lineWidth=2;
+    specCtx.beginPath();
+    specCtx.moveTo(x,padT);
+    specCtx.lineTo(x,padT+h);
+    specCtx.stroke();
+    specCtx.fillStyle='rgba(255,50,50,'+(0.70+0.25*a)+')';
+    specCtx.beginPath();
+    specCtx.arc(x, y, 4+5*a, 0, Math.PI*2);
+    specCtx.fill();
+    specCtx.fillStyle='rgba(255,210,210,.95)';
+    specCtx.font='11px system-ui';
+    specCtx.fillText('AAI '+m.score, Math.min(x+8,padL+w-48), y+4);
+  });
+}
+function ampColor(v, y=0){
+  // Blue-spectrum-only formant differentiation:
+  // low = deep blue
+  // mid = cyan-blue
+  // high = icy electric blue
+  let r, g, b;
+
+  if(y < 0.33){
+    r = Math.floor(20 + v*25);
+    g = Math.floor(70 + v*70);
+    b = Math.floor(170 + v*80);
+  } else if(y < 0.66){
+    r = Math.floor(40 + v*35);
+    g = Math.floor(150 + v*70);
+    b = Math.floor(220 + v*35);
+  } else {
+    r = Math.floor(120 + v*50);
+    g = Math.floor(220 + v*25);
+    b = Math.floor(255);
+  }
+
+  return `rgba(${r},${g},${b},${0.30+v*0.70})`;
+}
+function clamp(n,min,max){return Math.max(min,Math.min(max,n));}
+function project3D(x,y,z){
+  // Interactive pseudo-3D projection.
+  // x: 0..1 time, y:0..1 frequency, z:0..1 amplitude
+  const cx=surfCanvas.width*0.50;
+  const cy=surfCanvas.height*0.64;
+  const scale=560*view3D.zoom;
+
+  // Center the data cube before rotation
+  let X=(x-0.50)*1.95;
+  let Y=(y-0.50)*1.10;
+  let Z=z*0.95;
+
+  const cyaw=Math.cos(view3D.yaw), syaw=Math.sin(view3D.yaw);
+  const cp=Math.cos(view3D.pitch), sp=Math.sin(view3D.pitch);
+
+  // Rotate around vertical axis
+  const X1=X*cyaw - Y*syaw;
+  const Y1=X*syaw + Y*cyaw;
+
+  // Pitch rotation for vertical perspective
+  const Y2=Y1*cp - Z*sp;
+  const Z2=Y1*sp + Z*cp;
+
+  const px=cx + X1*scale;
+  const py=cy + Y2*scale*0.50 - Z2*scale*0.34;
+  return [px,py];
+}
+function reset3DView(){
+  view3D.yaw=0.55;
+  view3D.pitch=0.28;
+  view3D.zoom=1.0;
+  drawSurface();
+}
+function setup3DInteraction(){
+  const c=surfCanvas;
+  const pos=(e)=>{
+    if(e.touches && e.touches.length){return {x:e.touches[0].clientX,y:e.touches[0].clientY};}
+    return {x:e.clientX,y:e.clientY};
+  };
+  const startDrag=(e)=>{
+    e.preventDefault();
+    const p=pos(e);
+    view3D.dragging=true;
+    view3D.lastX=p.x;
+    view3D.lastY=p.y;
+    c.classList.add('dragging');
+  };
+  const moveDrag=(e)=>{
+    if(!view3D.dragging)return;
+    e.preventDefault();
+    const p=pos(e);
+    const dx=p.x-view3D.lastX;
+    const dy=p.y-view3D.lastY;
+    view3D.lastX=p.x;
+    view3D.lastY=p.y;
+    view3D.yaw+=dx*0.008;
+    view3D.pitch=clamp(view3D.pitch+dy*0.006,-0.35,0.95);
+    drawSurface();
+  };
+  const endDrag=()=>{
+    view3D.dragging=false;
+    c.classList.remove('dragging');
+  };
+  c.addEventListener('mousedown',startDrag);
+  window.addEventListener('mousemove',moveDrag);
+  window.addEventListener('mouseup',endDrag);
+  c.addEventListener('touchstart',startDrag,{passive:false});
+  window.addEventListener('touchmove',moveDrag,{passive:false});
+  window.addEventListener('touchend',endDrag);
+  c.addEventListener('wheel',(e)=>{
+    e.preventDefault();
+    const factor=e.deltaY<0?1.08:0.92;
+    view3D.zoom=clamp(view3D.zoom*factor,0.55,2.25);
+    drawSurface();
+  },{passive:false});
+  c.addEventListener('dblclick',reset3DView);
+}
+function drawSurface(){
+  surfCtx.clearRect(0,0,surfCanvas.width,surfCanvas.height); surfCtx.fillStyle='#061019'; surfCtx.fillRect(0,0,surfCanvas.width,surfCanvas.height);
+  surfCtx.font='12px system-ui';
+  // professional perspective grid
+  for(let i=0;i<=10;i++){
+    let x=i/10;
+    let p1=project3D(x,0,0), p2=project3D(x,1,0);
+    surfCtx.strokeStyle='rgba(88,199,255,.12)'; surfCtx.beginPath(); surfCtx.moveTo(p1[0],p1[1]); surfCtx.lineTo(p2[0],p2[1]); surfCtx.stroke();
+    if(i%2===0){surfCtx.fillStyle='rgba(232,243,251,.62)'; surfCtx.fillText((x*surfaceWindowSec).toFixed(0)+'s',p1[0]-6,p1[1]+22);}
+  }
+  for(let j=0;j<=8;j++){
+    let y=j/8;
+    let p1=project3D(0,y,0), p2=project3D(1,y,0);
+    surfCtx.strokeStyle='rgba(158,240,200,.12)'; surfCtx.beginPath(); surfCtx.moveTo(p1[0],p1[1]); surfCtx.lineTo(p2[0],p2[1]); surfCtx.stroke();
+    if(j%2===0){surfCtx.fillStyle='rgba(232,243,251,.62)'; surfCtx.fillText(Math.round(y*maxDisplayHz)+' Hz',p1[0]-72,p1[1]+4);}
+  }
+  for(let k=0;k<=4;k++){
+    let z=k/4, p1=project3D(0,0,z), p2=project3D(0,1,z);
+    surfCtx.strokeStyle='rgba(255,207,112,.10)'; surfCtx.beginPath(); surfCtx.moveTo(p1[0],p1[1]); surfCtx.lineTo(p2[0],p2[1]); surfCtx.stroke();
+    surfCtx.fillStyle='rgba(255,207,112,.65)'; surfCtx.fillText((-80+k*20)+' dB',p1[0]-52,p1[1]+4);
+  }
+  const rows=surfaceHistory.length, cols=64;
+  for(let r=0;r<rows;r++){
+    const row=surfaceHistory[r], x=r/Math.max(1,90);
+    for(let c=0;c<cols;c++){
+      const mag=row[c]||0;
+      const v=mag/255;
+      if(v<0.035) continue;
+      const y=c/(cols-1), z=Math.min(1, Math.max(0, (v*1.15)));
+      const p=project3D(x,y,z);
+      const p0=project3D(x,y,0);
+      surfCtx.strokeStyle=ampColor(v,y);
+      surfCtx.lineWidth=3.0;
+      surfCtx.beginPath(); surfCtx.moveTo(p0[0],p0[1]); surfCtx.lineTo(p[0],p[1]); surfCtx.stroke();
+      surfCtx.fillStyle=ampColor(v,y);
+      surfCtx.fillRect(p[0]-3,p[1]-3,6,6);
+    }
+  }
+  // Local red 3D markers: suspected alcohol-associated impairment positions.
+  // They are rendered as red vertical beacons without changing the blue spectral field.
+  const now=(running?((performance.now()-startTime)/1000):0);
+  alcoholMarkerMoments.slice(-20).forEach(m=>{
+    const age=Math.max(0, now-m.sec);
+    const x=clamp(1-(age/surfaceWindowSec),0,1);
+    const y=clamp((m.peakHz||0)/maxDisplayHz,0,1);
+    const a=markerIntensity(m.score);
+    const p0=project3D(x,y,0);
+    const p1=project3D(x,y,0.95);
+    surfCtx.strokeStyle='rgba(255,45,45,'+(0.30+0.55*a)+')';
+    surfCtx.lineWidth=3.5;
+    surfCtx.beginPath();
+    surfCtx.moveTo(p0[0],p0[1]);
+    surfCtx.lineTo(p1[0],p1[1]);
+    surfCtx.stroke();
+    surfCtx.fillStyle='rgba(255,45,45,'+(0.70+0.25*a)+')';
+    surfCtx.beginPath();
+    surfCtx.arc(p1[0],p1[1],5+6*a,0,Math.PI*2);
+    surfCtx.fill();
+    surfCtx.fillStyle='rgba(255,220,220,.95)';
+    surfCtx.font='11px system-ui';
+    surfCtx.fillText('AAI '+m.score,p1[0]+7,p1[1]-7);
+  });
+
+  surfCtx.fillStyle='rgba(232,243,251,.78)';
+  surfCtx.fillText('X axis: Time window, last '+surfaceWindowSec.toFixed(1)+' seconds', 130, surfCanvas.height-22);
+  surfCtx.fillText('Y axis: Frequency 0-'+maxDisplayHz+' Hz', 460, surfCanvas.height-22);
+  surfCtx.fillText('Z axis: Amplitude energy approx. -80 to 0 dBFS', 720, surfCanvas.height-22);
+  surfCtx.fillStyle='rgba(255,207,112,.92)';
+  surfCtx.fillText('Interactive view: drag to rotate | wheel or trackpad to zoom | double-click to reset', 895, 34);
+  surfCtx.fillText('Bright persistent traces = recent spectral peaks | Higher vertical bars = stronger spectral energy', 895, 52);
+  surfCtx.fillStyle='rgba(50,120,255,.95)'; surfCtx.fillText('Deep blue band', 930, 72);
+  surfCtx.fillStyle='rgba(80,220,255,.95)'; surfCtx.fillText('Cyan-blue band', 1060, 72);
+  surfCtx.fillStyle='rgba(190,245,255,.95)'; surfCtx.fillText('Icy blue band', 1210, 72);
+}
+function analyze(){
+  if(!running)return; raf=requestAnimationFrame(analyze);
+  const elapsed=(performance.now()-startTime)/1000; $('timer').textContent=fmt(elapsed); $('waveTime').textContent=elapsed.toFixed(2)+' sec';
+  if(held)return;
+  analyser.getByteTimeDomainData(dataArray); analyser.getByteFrequencyData(freqArray);
+  const R=rms(dataArray), P=peak(dataArray), Z=zcr(dataArray), C=centroidHz(freqArray), BW=spectralBandwidth(freqArray,C), F=roughF0(dataArray,audioCtx.sampleRate), PK=peakFrequency(freqArray);
+  const peakEnergyApprox=PK.mag;
+  lastMetrics={elapsed, rms:R, rmsDb:dbText(R), peak:P, peakDb:dbText(P), zcr:Z, centroid:C, bandwidth:BW, f0:F, peakHz:PK.hz, peakEnergyDb:dbText(peakEnergyApprox)};
+
+  drawWave(dataArray, elapsed, R, P);
+  drawSpec(freqArray, PK, C, BW);
+
+  const row=[], maxBin=Math.min(freqArray.length, Math.floor(maxDisplayHz/(audioCtx.sampleRate/analyser.fftSize)));
+  const cols=64, step=Math.max(1,Math.floor(maxBin/cols));
+  for(let i=0;i<cols;i++) row.push(freqArray[Math.min(maxBin-1,i*step)]||0);
+  surfaceHistory.push(row);
+  if(surfaceHistory.length>90)surfaceHistory.shift();
+  drawSurface();
+
+  $('rmsDb').textContent=dbText(R); $('peakDb').textContent=dbText(P); $('zcrVal').textContent=Z.toFixed(3);
+  $('peakFreq').textContent=Math.round(PK.hz)+' Hz'; $('peakEnergy').textContent=dbText(peakEnergyApprox); $('centroidHz').textContent=Math.round(C)+' Hz'; $('bandwidthHz').textContent=Math.round(BW)+' Hz';
+  $('currentF0').textContent=F?Math.round(F)+' Hz':'-- Hz'; $('freqRange').textContent='0-'+maxDisplayHz+' Hz'; $('windowSec').textContent=surfaceWindowSec.toFixed(1)+' sec';
+
+  if(elapsed<15){
+    baseline.frames++; baseline.rms=baseline.rms===null?R:baseline.rms*.94+R*.06; baseline.zcr=baseline.zcr===null?Z:baseline.zcr*.94+Z*.06; baseline.centroid=baseline.centroid===null?C:baseline.centroid*.94+C*.06;
+    if(F)baseline.f0=baseline.f0===null?F:baseline.f0*.92+F*.08;
+    setStatus('Calibrating baseline','live');
+  }else setStatus('Live analysis','live');
+
+  const f0Dev=F&&baseline.f0?level(F,baseline.f0,.22):0, energyDev=baseline.rms?level(R,baseline.rms,.65):0, centroidDev=baseline.centroid?level(C,baseline.centroid,.45):0, zcrDev=baseline.zcr?level(Z,baseline.zcr,.55):0;
+  const stress=Math.min(100,f0Dev*.38+energyDev*.28+centroidDev*.18+zcrDev*.16), consistency=Math.min(100,(f0Dev+energyDev+centroidDev+zcrDev)/4);
+  if(R<Math.max(.012,(baseline.rms||.03)*.35))pauseFrames++;else pauseFrames=Math.max(0,pauseFrames-2);
+  const pauseScore=Math.min(100,pauseFrames*4);
+  updateMetric('stressFill','stressVal',stress,Math.round(stress)+'%'); updateMetric('f0Fill','f0Val',f0Dev,F?Math.round(F)+' Hz':'-- Hz'); updateMetric('pauseFill','pauseVal',pauseScore,Math.round(pauseScore/10)); updateMetric('consFill','consVal',consistency,Math.round(consistency)+'%');
+  const th=threshold();
+  currentRiskScore=Math.min(100, stress*.34 + consistency*.28 + pauseScore*.22 + f0Dev*.16);
+  if(elapsed<=16){
+    updateSuspicionGauge(0,'calibrating');
+  }else{
+    suspicionSamples.push(currentRiskScore);
+    if(suspicionSamples.length>1200) suspicionSamples.shift();
+    suspicionPeak=Math.max(suspicionPeak,currentRiskScore);
+    updateSuspicionGauge(currentRiskScore,'live');
+  }
+  if(elapsed>16){
+    const count=[f0Dev,pauseScore,stress,consistency].filter(v=>v>th).length;
+    if(currentRiskScore>th || count>=2){
+      let reasons=[];
+      if(f0Dev>th) reasons.push('F0/prosody');
+      if(pauseScore>th) reasons.push('hesitation');
+      if(stress>th) reasons.push('motor instability');
+      if(consistency>th) reasons.push('articulation drift');
+      addAlcoholMarker(currentRiskScore, reasons.join(', '));
+    }
+    if(f0Dev>th)addEvent('Elevated F0 / Prosody Variability','F0 shifted noticeably from the session baseline.','high');
+    if(pauseScore>th)addEvent('Sudden Hesitation','A pause cluster or speech interruption pattern was observed.');
+    if(stress>th)addEvent('Elevated Speech Motor Instability','Combined pitch, energy, rhythm, and spectral indicators rose above the selected threshold.','high');
+    if(consistency>th)addEvent('Articulation Drift','Current speech behavior moved away from the established baseline in timing, energy, or spectral clarity.');
+    if(count>=3)addEvent('Multi-Factor Alcohol-Associated Speech Irregularity','Several alcohol-associated but non-diagnostic speech indicators occurred together.','multi');
+  }
+}
+
+function getReportText(){
+  const txt = ($('report') && $('report').textContent ? $('report').textContent.trim() : '');
+  if(!txt || txt === 'No report generated yet.' || txt.startsWith('Session running.')) return '';
+  return txt;
+}
+function setReportActionStatus(msg){
+  if($('reportActionStatus')) $('reportActionStatus').textContent = msg;
+}
+function encodedReportBody(){
+  const report = getReportText();
+  return encodeURIComponent(report);
+}
+async function copyReport(){
+  const report = getReportText();
+  if(!report){ setReportActionStatus('No completed ALCASI report is available yet. Press Stop & Generate Report first.'); return; }
+  try{
+    if(navigator.clipboard && window.isSecureContext){
+      await navigator.clipboard.writeText(report);
+    }else{
+      const ta=document.createElement('textarea');
+      ta.value=report;
+      ta.setAttribute('readonly','');
+      ta.style.position='fixed';
+      ta.style.left='-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    setReportActionStatus('ALCASI report copied to clipboard.');
+  }catch(e){
+    setReportActionStatus('Copy failed. Please select the report text manually and copy it.');
+  }
+}
+function openEmailReport(){
+  const report = getReportText();
+  if(!report){ setReportActionStatus('No completed ALCASI report is available yet. Press Stop & Generate Report first.'); return; }
+  const subject = encodeURIComponent('ALCASI Session Report');
+  const body = encodeURIComponent(report);
+  window.location.href = 'mailto:?subject=' + subject + '&body=' + body;
+  setReportActionStatus('Opening your default e-mail app.');
+}
+function openSmsReport(){
+  const report = getReportText();
+  if(!report){ setReportActionStatus('No completed ALCASI report is available yet. Press Stop & Generate Report first.'); return; }
+  const sep = /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent) ? '&' : '?';
+  window.location.href = 'sms:' + sep + 'body=' + encodeURIComponent(report);
+  setReportActionStatus('Opening SMS with the report text.');
+}
+function openIMessageReport(){
+  const report = getReportText();
+  if(!report){ setReportActionStatus('No completed ALCASI report is available yet. Press Stop & Generate Report first.'); return; }
+  // macOS/iOS route messages through the sms: handler. This opens Messages/iMessage when configured.
+  const sep = /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent) ? '&' : '?';
+  window.location.href = 'sms:' + sep + 'body=' + encodeURIComponent(report);
+  setReportActionStatus('Opening Messages/iMessage with the report text.');
+}
+function openWhatsAppReport(){
+  const report = getReportText();
+  if(!report){ setReportActionStatus('No completed ALCASI report is available yet. Press Stop & Generate Report first.'); return; }
+  const url = 'https://wa.me/?text=' + encodeURIComponent(report);
+  window.open(url, '_blank', 'noopener,noreferrer');
+  setReportActionStatus('Opening WhatsApp sharing.');
+}
+
+function generateReport(){
+  const duration=fmt((performance.now()-startTime)/1000), counts={}; events.forEach(e=>counts[e.type]=(counts[e.type]||0)+1);
+  let txt='ALCASI SESSION REPORT: ALCOHOL-ASSOCIATED SPEECH INDICATORS\n============================================================\n\n';
+  txt+='Session duration: '+duration+'\nSpeech task: '+(($('taskSelect')&&$('taskSelect').value)||'Not specified')+'\nSensitivity level: '+sensNames[$('sens').value]+'\n';
+  txt+='Final average speech suspicion score: '+Math.round(finalSuspicionScore)+'% ('+suspicionBand(finalSuspicionScore)+')\n';
+  txt+='Peak live speech suspicion score: '+Math.round(suspicionPeak)+'% ('+suspicionBand(suspicionPeak)+')\n';
+  txt+='Sample rate: '+(lastMetrics && audioCtx ? 'see browser session' : '--')+'\n';
+  txt+='Approximate baseline F0: '+(baseline&&baseline.f0?Math.round(baseline.f0)+' Hz':'not available')+'\n';
+  txt+='Final RMS level: '+(lastMetrics.rmsDb||'--')+'\nFinal spectral centroid: '+(lastMetrics.centroid?Math.round(lastMetrics.centroid)+' Hz':'--')+'\n\n';
+  txt+='Suspicion score guide:\n0-20 Minimal | 21-40 Low | 41-60 Moderate | 61-80 Elevated | 81-100 High\nThis score increases when speech anomalies accumulate. It is not an alcohol percentage, BAC measurement, breath-test result, diagnosis, or legal conclusion.\n\n';
+  txt+='Indicator summary:\n- Elevated F0 variability events: '+(counts['Elevated F0 / Prosody Variability']||0)+'\n- Sudden hesitation events: '+(counts['Sudden Hesitation']||0)+'\n- Elevated speech instability events: '+(counts['Elevated Speech Motor Instability']||0)+'\n- Articulation drift events: '+(counts['Articulation Drift']||0)+'\n- Multi-factor alcohol-associated speech irregularity clusters: '+(counts['Multi-Factor Alcohol-Associated Speech Irregularity']||0)+'\n- Red local AAI markers placed on waveform/spectrum/3D displays: '+alcoholMarkerMoments.length+'\n\n';
+  txt+='Visual marker guide:\n[RED AAI MARKER] Red markers identify time-localized speech segments where alcohol-associated acoustic irregularity was suspected. The blue-to-red score bar indicates rising speech-anomaly suspicion only; it does not represent legal intoxication, BAC, or an actual alcohol percentage.\n\n';
+  txt+='Red AAI marker log:\n';
+  if(alcoholMarkerMoments.length===0) txt+='No red local AAI markers were placed during this session.\n';
+  alcoholMarkerMoments.forEach(m=>{txt+='[RED AAI MARKER | '+fmt(m.sec)+'] score '+m.score+' | peak '+Math.round(m.peakHz||0)+' Hz | reasons: '+(m.reasons||'combined deviation')+'\n';});
+  txt+='\nTime-stamped event log with acoustic values:\n';
+  if(events.length===0)txt+='No major threshold events were detected after baseline calibration.\n';
+  events.slice().reverse().forEach(e=>{
+    const m=e.metrics||{};
+    txt+='['+e.time+'] '+e.type+' - '+e.detail+'\n';
+    txt+='   F0: '+(m.f0?Math.round(m.f0)+' Hz':'--')+' | RMS: '+(m.rmsDb||'--')+' | Peak frequency: '+(m.peakHz?Math.round(m.peakHz)+' Hz':'--')+' | Centroid: '+(m.centroid?Math.round(m.centroid)+' Hz':'--')+'\n';
+  });
+  txt+='\nInterpretation notice:\nThis report does not estimate blood alcohol concentration and does not determine whether a person is legally impaired. The listed markers may be influenced by fatigue, anxiety, medication, neurological or speech conditions, bilingual processing, microphone quality, background noise, or other non-alcohol factors. Findings should be interpreted only as exploratory alcohol-associated speech indicators and cannot replace breath, blood, clinical, or legal testing.\n';
+  $('report').textContent=txt;
+}
+$('startBtn').onclick=start; $('holdBtn').onclick=hold; $('resumeBtn').onclick=resume; $('stopBtn').onclick=stop;
+$('clearBtn').onclick=()=>{$('events').innerHTML='';$('report').textContent='No report generated yet.';events=[];alcoholMarkerMoments=[];resetSuspicionGauge();setReportActionStatus('Generate a report first, then choose a sharing option.')};
+$('copyReportBtn').onclick=copyReport; $('emailReportBtn').onclick=openEmailReport; $('smsReportBtn').onclick=openSmsReport; $('imessageReportBtn').onclick=openIMessageReport; $('whatsappReportBtn').onclick=openWhatsAppReport;
+$('refreshBtn').onclick=populateMics;
+$('micSelect').onchange=hideHelp;
+if($('taskSelect')) $('taskSelect').onchange=updateTaskPrompt;
+
+function updateTaskPrompt(){
+  const v=$('taskSelect') ? $('taskSelect').value : 'Turkish Reading Task';
+  let html='';
+  if(v==='Turkish Reading Task'){
+    html='<strong>Turkish Reading Task:</strong><br>Bugün kendimi iyi hissediyorum. Kısa bir metni açık, düzenli ve anlaşılır biçimde okuyorum. Sesim, ritmim ve telaffuzum bu oturumda karşılaştırmalı olarak izlenmektedir.';
+  }else if(v==='English Reading Task'){
+    html='<strong>English Reading Task:</strong><br>Today I feel calm and focused. I am reading a short passage clearly and steadily. My speech rhythm, pronunciation, and vocal stability are being monitored during this session.';
+  }else if(v==='Free Speech Task'){
+    html='<strong>Free Speech Task:</strong><br>Please speak naturally for 30 to 60 seconds about your day, your travel, or a neutral personal topic. Avoid singing, whispering, or intentionally changing your voice.';
+  }else{
+    html='<strong>Bilingual Turkish-English Task:</strong><br>First, read the Turkish sentence clearly. Then read the English sentence clearly. The system compares rhythm, articulation, and prosody across both languages without making a legal or medical conclusion.';
+  }
+  if($('taskPrompt')) $('taskPrompt').innerHTML=html;
+}
+
+window.addEventListener('load',()=>{
+  setup3DInteraction();
+  if(!browserMicAvailable()) showHelp('<strong>Microphone API is not available in this browser.</strong>');
+  else if(!secureContextOk()) showHelp('<strong>Important:</strong> microphone access usually requires HTTPS or localhost. If this HTML is opened directly as a downloaded file, the browser may block the microphone.');
+  populateMics();
+  resetSuspicionGauge();
+});
+</script>
+</body>
+</html>
